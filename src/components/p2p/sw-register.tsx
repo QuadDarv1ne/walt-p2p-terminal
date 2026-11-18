@@ -19,8 +19,12 @@ export function SwRegister() {
     // из-за чего офлайн-режим молча не работал при доступе по IP-адресу.
     if (!window.isSecureContext) return;
     const register = () => {
+      // NEXT_PUBLIC_BASE_PATH подставляется на этапе сборки (GitHub Pages:
+      // "/walt-p2p-terminal"). sw.js лежит в корне деплоя, поэтому путь
+      // сборки совпадает с его фактическим адресом и скоупом.
+      const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
       navigator.serviceWorker
-        .register("/sw.js")
+        .register(`${base}/sw.js`)
         .catch(() => {
           /* офлайн-режим недоступен — не критично */
         });

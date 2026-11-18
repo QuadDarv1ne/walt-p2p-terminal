@@ -1,0 +1,5 @@
+<link rel="manifest" href="/manifest.webmanifest"/>
+"icon" href="/icons/icon-64.png" sizes="64x64" type="image/png"/><link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png"/><link rel="icon" href="/icons/icon-512.png" sizes="512x512" type="image/png"/><link rel="apple-touch-icon" href="/icons/icon-192.png"/><script src="/walt-p2p-terminal/_next/static/chunks/a6dad97d9634a72d.js" noModule=""></script></head><body class="geist_a71539c9-module__T19VSG__variable geist_mono_8d43a2aa-module__8Li5zG__variable antialiased font-sans"><div hidden=""><!--$--><!--/$--></div><script>((a,b,c,d,e,f,g,h)=>{let i=document.documentElement,j=["light","dark"];function k(b){var c;(Array.isArray(a)?a:[a]).forEach(a=>{let c="class"===a,d=c&&f?e.map(a=>f[a]||a):e;c?(i.classList.remove(...d),i.classList.add(f&&f[b]?f[b]:b)):i.setAttribute(a,b)}
+rel="icon" href="/icons/icon-64.png"
+rel="icon" href="/icons/icon-192.png"
+rel="icon" href="/icons/icon-512.png"

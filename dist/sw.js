@@ -11,17 +11,30 @@
  *    всегда свежий код, а офлайн работает из кеша;
  *  - сторонние запросы (p2p.walletbot.me, прокси) не перехватываем.
  *
+ * Пути внутри кеша строятся относительно расположения самого sw.js. Файл
+ * лежит в корне деплоя, т.е. доступен по "<basePath>/sw.js". Так офлайн
+ * работает и на корневом хостинге, и на GitHub Pages (/<repo>/sw.js), без
+ * отдельной сборки под каждый basePath.
+ *
  * © 2026 Дуплей Максим Игоревич (maestro7it, quadd4rv1n7).
  * Код является интеллектуальной собственностью автора. Лицензия CC BY-SA 4.0.
  */
 
-const CACHE = "p2p-terminal-v2";
+const CACHE = "p2p-terminal-v3";
+
+// Базовый путь деплоя: из "<base>/sw.js" получаем "<base>/".
+// Для корневого хостинга это "/", для GitHub Pages — "/walt-p2p-terminal/".
+const BASE = self.location.pathname.replace(/sw\.js$/, "");
+const SHELL = BASE; // индексная страница лежит в корне деплоя
+const ASSET = (p) => BASE + p.replace(/^\//, "");
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(["/", "/manifest.webmanifest", "/icons/icon-192.png"]))
+      .then((cache) =>
+        cache.addAll([SHELL, ASSET("manifest.webmanifest"), ASSET("icons/icon-192.png")]),
+      )
       .catch(() => {}),
   );
   self.skipWaiting();
@@ -66,7 +79,7 @@ async function networkFirst(request) {
     const cached = await cache.match(request);
     if (cached) return cached;
     if (request.mode === "navigate") {
-      const shell = await cache.match("/");
+      const shell = await cache.match(SHELL);
       if (shell) return shell;
     }
     return new Response("", { status: 504, statusText: "Offline" });
@@ -86,11 +99,15 @@ self.addEventListener("fetch", (event) => {
   // чужие домены (P2P API, CORS-прокси, шрифты CDN) — не мешаем
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith("/icons/") || url.pathname === "/manifest.webmanifest") {
+  const path = url.pathname;
+  if (path.startsWith(BASE + "icons/") || path === BASE + "manifest.webmanifest") {
     event.respondWith(cacheFirst(req));
     return;
   }
 
-  // /_next/static и всё остальное — network-first: свежий код, офлайн — из кеша
-  event.respondWith(networkFirst(req));
+  // /_next/static и всё остальное внутри basePath — network-first:
+  // свежий код, офлайн — из кеша
+  if (path.startsWith(BASE)) {
+    event.respondWith(networkFirst(req));
+  }
 });
