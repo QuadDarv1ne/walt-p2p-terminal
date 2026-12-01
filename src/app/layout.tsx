@@ -15,6 +15,15 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// Next.js НЕ добавляет basePath к абсолютным путям в metadata (manifest,
+// иконки). Для GitHub Pages (/<repo>/) эти файлы лежат под basePath,
+// поэтому префикс подставляем вручную. Значение READ_ONLY: подставляется
+// из env на этапе сборки (пусто для корневого хостинга).
+const BASE = (() => {
+  const raw = (process.env.NEXT_PUBLIC_BASE_PATH || "").trim();
+  return raw.startsWith("/") && raw !== "/" ? raw.replace(/\/+$/, "") : "";
+})();
+
 export const metadata: Metadata = {
   title: "Walt P2P Терминал — децентрализованный мониторинг курсов",
   description:
@@ -23,15 +32,15 @@ export const metadata: Metadata = {
   authors: [{ name: "Дуплей Максим Игоревич" }],
   creator: "Дуплей Максим Игоревич (maestro7it, quadd4rv1n7)",
   publisher: "Дуплей Максим Игоревич",
-  manifest: "/manifest.webmanifest",
+  manifest: `${BASE}/manifest.webmanifest`,
   applicationName: "Walt P2P Терминал",
   icons: {
     icon: [
-      { url: "/icons/icon-64.png", sizes: "64x64", type: "image/png" },
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: `${BASE}/icons/icon-64.png`, sizes: "64x64", type: "image/png" },
+      { url: `${BASE}/icons/icon-192.png`, sizes: "192x192", type: "image/png" },
+      { url: `${BASE}/icons/icon-512.png`, sizes: "512x512", type: "image/png" },
     ],
-    apple: "/icons/icon-192.png",
+    apple: `${BASE}/icons/icon-192.png`,
   },
   appleWebApp: {
     capable: true,
